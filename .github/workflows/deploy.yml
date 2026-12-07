@@ -1,3 +1,4 @@
+
 name: Install and Build
 
 on:
@@ -26,35 +27,20 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Extract game files
+      - name: Install and Build
         run: |
-          set -e
-          mkdir -p extracted _site
-          if [ -f operation-shadow-gameplay-update.zip ]; then
-            unzip -q operation-shadow-gameplay-update.zip -d extracted
+          echo "Installing dependencies..."
+          if [ -f package.json ]; then
+            npm install
+            npm run build --if-present
           else
-            echo "Game ZIP not found in repository root."
-            exit 1
+            echo "No package.json found. Using HTML files directly."
           fi
-
-          echo "Files found in game archive:"
-          find extracted -maxdepth 4 -type f | sort | head -100
-
-          INDEX_FILE="$(find extracted -type f -iname index.html -print -quit)"
-          if [ -z "$INDEX_FILE" ]; then
-            echo "ERROR: No index.html was found in the ZIP archive."
-            echo "The archive contents are listed above. Add the game's main HTML file."
-            exit 1
-          fi
-
-          GAME_DIR="$(dirname "$INDEX_FILE")"
-          echo "Using game entry point: $INDEX_FILE"
-          cp -a "$GAME_DIR"/. _site/
 
       - name: Upload build artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: ${{ hashFiles('dist/index.html') != '' && 'dist' || '.' }}
 
   deploy:
     environment:
@@ -67,3 +53,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
