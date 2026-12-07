@@ -40,12 +40,11 @@ jobs:
           node-version: 22
           cache: ''
 
-      - name: Install and build
+            - name: Install and build
         run: |
           cd "$PROJECT_DIR"
           npm install
-          STATIC_ASSET_PREFIX=/operation-shadow bash packaging/build-static.sh
-
+          bash packaging/build-web.sh
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
